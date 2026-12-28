@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Comment extends Model
 {
@@ -16,13 +17,19 @@ class Comment extends Model
     ];
 
     // Many-to-One: Comment belongs to User
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     // Many-to-One: Comment belongs to NewsItem
-    public function newsItem()
+    /**
+     * @return BelongsTo<NewsItem, $this>
+     */
+    public function newsItem(): BelongsTo
     {
         return $this->belongsTo(NewsItem::class);
     }

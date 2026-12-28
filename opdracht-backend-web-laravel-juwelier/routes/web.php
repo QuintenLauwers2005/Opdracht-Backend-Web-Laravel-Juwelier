@@ -13,6 +13,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JewelryController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\TwoFactorSettingsController;
 use Illuminate\Support\Facades\Route;
 
 // PUBLIEKE ROUTES (iedereen kan deze pagina's bezoeken)
@@ -30,6 +32,13 @@ Route::get('/faq', [FaqController::class, 'index'])->name('faq.index');
 // Contactpagina's
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');     // Toon contactformulier
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store'); // Verstuur contactformulier (max 5 per 10 min)
+
+// Privacyverklaring (GDPR)
+Route::view('/privacy', 'privacy')->name('privacy');
+
+// Voor zoekmachines
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // Juwelen pagina's
 Route::get('/juwelen', [JewelryController::class, 'index'])->name('jewelry.index');       // Overzicht alle juwelen
@@ -57,8 +66,25 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/profiel', [ProfileController::class, 'destroy'])
         ->middleware('throttle:profile')
         ->name('profile.destroy');
-    // Reactie plaatsen bij een nieuwsbericht
-    Route::post('/nieuws/{newsItem}/reacties', [CommentController::class, 'store'])->middleware('throttle:comments')->name('comments.store');
+
+    // Tweestapsverificatie instellen
+    Route::get('/profiel/tweestapsverificatie', [TwoFactorSettingsController::class, 'show'])
+        ->name('two-factor.show');
+    Route::post('/profiel/tweestapsverificatie', [TwoFactorSettingsController::class, 'store'])
+        ->middleware('throttle:two-factor')
+        ->name('two-factor.store');
+    Route::post('/profiel/tweestapsverificatie/herstelcodes', [TwoFactorSettingsController::class, 'regenerateRecoveryCodes'])
+        ->middleware('throttle:profile')
+        ->name('two-factor.recovery-codes');
+    Route::delete('/profiel/tweestapsverificatie', [TwoFactorSettingsController::class, 'destroy'])
+        ->middleware('throttle:profile')
+        ->name('two-factor.destroy');
+
+    // Reactie plaatsen bij een nieuwsbericht.
+    // 'verified' = enkel met een bevestigd e-mailadres (houdt spam-accounts tegen)
+    Route::post('/nieuws/{newsItem}/reacties', [CommentController::class, 'store'])
+        ->middleware(['verified', 'throttle:comments'])
+        ->name('comments.store');
 });
 
 // ADMIN ROUTES (alleen voor beheerders)

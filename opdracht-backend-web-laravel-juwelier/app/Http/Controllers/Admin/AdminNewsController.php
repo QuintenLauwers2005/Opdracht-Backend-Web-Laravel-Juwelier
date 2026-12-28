@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsItem;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,7 +40,7 @@ class AdminNewsController extends Controller
 
         // Als er een afbeelding is geüpload, sla deze op in de 'news' map
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('news', 'public');
+            $validated['image'] = app(ImageUploader::class)->store($request->file('image'), 'news');
         }
 
         // Voeg de ID van de ingelogde gebruiker toe als auteur
@@ -79,7 +80,7 @@ class AdminNewsController extends Controller
                 Storage::disk('public')->delete($news->image);
             }
             // Sla de nieuwe afbeelding op
-            $validated['image'] = $request->file('image')->store('news', 'public');
+            $validated['image'] = app(ImageUploader::class)->store($request->file('image'), 'news');
         }
 
         // Werk het nieuwsbericht bij met de nieuwe gegevens

@@ -26,16 +26,36 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-        $request->session()->regenerate();
 
         /** @var User $user */
-        $user = auth()->user();  // ← Type hint voor PHPStorm
+        $user = Auth::user();
 
-        if ($user->is_admin) {
-            return redirect()->intended(route('admin.dashboard', absolute: false));
-        } else {
-            return redirect()->intended(route('home', absolute: false));
+        // Tweestapsverificatie aan? Dan is het wachtwoord alleen niet genoeg:
+        // meteen weer uitloggen en eerst de code uit de app vragen.
+        if ($user->hasTwoFactorEnabled()) {
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put([
+                'login.id' => $user->getKey(),
+                'login.remember' => $request->boolean('remember'),
+            ]);
+
+            return redirect()->route('two-factor.challenge');
         }
+
+        $request->session()->regenerate();
+
+        return self::redirectAfterLogin($user);
+    }
+
+    /**
+     * Beheerders naar het beheerpaneel, anderen terug naar waar ze waren.
+     */
+    public static function redirectAfterLogin(User $user): RedirectResponse
+    {
+        return redirect()->intended(
+            $user->is_admin ? route('admin.dashboard', absolute: false) : route('home', absolute: false)
+        );
     }
 
     /**

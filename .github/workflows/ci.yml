@@ -4,7 +4,8 @@
 # handmatig gestart worden via het tabblad "Actions" op GitHub.
 #
 # Jobs (lopen parallel):
-#   1. Codestijl         - Laravel Pint controleert de opmaak van de PHP-code
+#   1. Codekwaliteit     - Laravel Pint controleert de opmaak van de PHP-code,
+#                          Larastan zoekt fouten zonder de code uit te voeren
 #   2. Tests             - alle Pest-tests op PHP 8.3 en 8.4
 #   3. Beveiligingsaudit - zoekt bekende kwetsbaarheden in PHP- en npm-packages
 #   4. Productiebuild    - installeert de site zoals op een echte server en
@@ -41,7 +42,7 @@ env:
 jobs:
   # ------------------------------------------------------------------
   style:
-    name: Codestijl (Pint)
+    name: Codekwaliteit (Pint + Larastan)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +62,9 @@ jobs:
 
       - name: Pint (alleen controleren, niets aanpassen)
         run: vendor/bin/pint --test
+
+      - name: Larastan (statische analyse)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   # ------------------------------------------------------------------
   tests:
@@ -193,8 +197,14 @@ jobs:
           check /faq 200
           check /contact 200
           check /login 200
+          check /privacy 200
+          check /sitemap.xml 200
+          check /robots.txt 200
           check /admin/dashboard 302
           check /bestaat-niet 404
+
+          # In productie moet robots.txt naar de sitemap verwijzen
+          curl -s http://127.0.0.1:8000/robots.txt | grep -q '^Sitemap: '
 
           # Security headers moeten in productie aanwezig zijn
           headers=$(curl -sI http://127.0.0.1:8000/)

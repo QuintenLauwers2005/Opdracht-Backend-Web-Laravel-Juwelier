@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             'about_me' => 'Beheerder van Juwelier Hendrickx',
         ]);
         $admin->is_admin = true; // niet mass-assignable, dus expliciet zetten
+        $admin->email_verified_at = now();
         $admin->save();
 
         // Andere seeders aanroepen (demo-gebruikers en voorbeeldinhoud)
@@ -66,6 +67,7 @@ class DatabaseSeeder extends Seeder
                 'username' => 'beheerder',
             ]);
             $admin->is_admin = true;
+            $admin->email_verified_at = now();
             $admin->save();
         }
 

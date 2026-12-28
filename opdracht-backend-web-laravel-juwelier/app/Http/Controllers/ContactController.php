@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewContactMessage;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -41,20 +42,14 @@ class ContactController extends Controller
         ]);
 
         // Eerst opslaan: zo gaat er nooit een bericht verloren, ook niet als de mail faalt
-        ContactMessage::create($validated);
+        $contactMessage = ContactMessage::create($validated);
 
         try {
-            Mail::raw(
-                "Nieuw contactbericht van {$validated['name']} ({$validated['email']})\n\nOnderwerp: {$validated['subject']}\n\nBericht:\n{$validated['message']}",
-                function ($message) use ($validated) {
-                    $message->to(config('shop.contact_email'))
-                        ->replyTo($validated['email'], $validated['name'])
-                        ->subject('Nieuw contactbericht: '.$validated['subject']);
-                }
-            );
+            // Via de wachtrij: de queue-worker verstuurt de mail op de achtergrond
+            Mail::to(config('shop.contact_email'))->queue(new NewContactMessage($contactMessage));
         } catch (Throwable $e) {
             // Bezoeker hoeft dit niet te merken: het bericht staat in het beheerpaneel
-            Log::error('Contactmail kon niet verstuurd worden', ['error' => $e->getMessage()]);
+            Log::error('Contactmail kon niet in de wachtrij gezet worden', ['error' => $e->getMessage()]);
         }
 
         return redirect()->route('contact.create')

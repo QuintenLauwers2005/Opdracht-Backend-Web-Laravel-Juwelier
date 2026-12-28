@@ -1,0 +1,32 @@
+# Dependabot: GitHub opent zelf pull requests om packages bij te werken.
+# Elke PR doorloopt de CI-pipeline, dus je ziet meteen of de update iets breekt.
+# Beveiligingsupdates komen los van dit schema zo snel mogelijk binnen
+# (zet daarvoor "Dependabot security updates" aan in Settings > Code security).
+version: 2
+
+updates:
+  - package-ecosystem: composer
+    directory: /opdracht-backend-web-laravel-juwelier
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Kleine updates samen in één PR in plaats van tien losse
+      composer-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /opdracht-backend-web-laravel-juwelier
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

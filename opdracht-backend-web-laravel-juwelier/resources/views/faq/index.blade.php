@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Veelgestelde Vragen - Juwelier Hendrickx')
+@section('meta_description', 'Antwoorden op veelgestelde vragen over onze juwelen, herstellingen, garantie en betalen bij Juwelier Hendrickx in Vilvoorde.')
 
 @section('content')
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">

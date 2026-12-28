@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Contact - Juwelier Hendrickx')
+@section('meta_description', 'Contacteer Juwelier Hendrickx, Leuvensestraat 3 in Vilvoorde. Adres, telefoon, openingsuren en contactformulier.')
+
+@push('head')
+    @include('partials.store-jsonld')
+@endpush
 
 @section('content')
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -40,26 +45,31 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary mt-10 w-full sm:w-auto">Verstuur bericht</button>
+                <p class="mt-8 text-sm text-ink-muted">
+                    We gebruiken uw gegevens enkel om uw vraag te beantwoorden.
+                    Lees er meer over in onze <a href="{{ route('privacy') }}" class="link-gold">privacyverklaring</a>.
+                </p>
+
+                <button type="submit" class="btn-primary mt-6 w-full sm:w-auto">Verstuur bericht</button>
             </form>
 
             {{-- Gegevens --}}
             <aside class="space-y-10">
                 <div>
                     <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Adres</h3>
-                    <p class="mt-3 font-serif text-xl leading-snug">Leuvensestraat 3<br>1800 Vilvoorde</p>
+                    <p class="mt-3 font-serif text-xl leading-snug">{{ $store['street'] }}<br>{{ $store['postal_code'] }} {{ $store['city'] }}</p>
                 </div>
                 <div>
                     <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Contact</h3>
-                    <p class="mt-3 font-serif text-xl leading-snug">02 251 50 35</p>
-                    <a href="mailto:info@juwelierhendrickx.be" class="mt-1 block text-ink-soft hover:text-gold-700">info@juwelierhendrickx.be</a>
+                    <a href="tel:{{ preg_replace('/\D/', '', $store['phone']) }}" class="mt-3 block font-serif text-xl leading-snug hover:text-gold-700">{{ $store['phone'] }}</a>
+                    <a href="mailto:{{ $store['email'] }}" class="mt-1 block text-ink-soft hover:text-gold-700">{{ $store['email'] }}</a>
                 </div>
                 <div>
                     <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Openingsuren</h3>
                     <dl class="mt-3 space-y-1 text-ink-soft">
-                        <div class="flex justify-between"><dt>Di, Do – Za</dt><dd>10:00 – 17:00</dd></div>
-                        <div class="flex justify-between"><dt>Woensdag</dt><dd>10:00 – 15:00</dd></div>
-                        <div class="flex justify-between"><dt>Zo – Ma</dt><dd>Gesloten</dd></div>
+                        @foreach($store['hours'] as $row)
+                            <div class="flex justify-between"><dt>{{ $row['label'] }}</dt><dd>{{ $row['time'] }}</dd></div>
+                        @endforeach
                     </dl>
                 </div>
             </aside>

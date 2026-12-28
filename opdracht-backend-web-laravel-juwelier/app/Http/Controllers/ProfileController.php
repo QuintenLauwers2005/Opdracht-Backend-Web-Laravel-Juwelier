@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ class ProfileController extends Controller
         $rules = [
             'username' => 'nullable|string|max:255|unique:users,username,'.$user->id,
             'birthday' => 'nullable|date|before:today',
+            'show_birthday' => 'sometimes|boolean',
             'about_me' => 'nullable|string|max:500',
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
@@ -68,8 +70,9 @@ class ProfileController extends Controller
                 Storage::disk('public')->delete($user->profile_photo);
             }
 
-            $path = $request->file('profile_photo')->store('profile-photos', 'public');
-            $validated['profile_photo'] = $path;
+            // Verkleind tot 600px, als WebP en zonder GPS-/EXIF-gegevens
+            $validated['profile_photo'] = app(ImageUploader::class)
+                ->store($request->file('profile_photo'), 'profile-photos', 600);
         }
 
         // Update wachtwoord als ingevuld

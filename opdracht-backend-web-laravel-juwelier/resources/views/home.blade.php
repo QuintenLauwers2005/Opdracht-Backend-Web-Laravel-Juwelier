@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Home - Juwelier Hendrickx')
+@section('meta_description', 'Juwelier Hendrickx in Vilvoorde: familiezaak sinds 1973, gespecialiseerd in goud en diamant. Ontdek onze ringen, kettingen, oorbellen en horloges.')
+
+@push('head')
+    @include('partials.store-jsonld')
+@endpush
 
 @section('content')
     {{-- HERO met keurmerk-zegel --}}
@@ -61,7 +66,7 @@
                     <a href="{{ route('jewelry.show', $product) }}" class="jewel-card group">
                         <div class="jewel-card__frame">
                             @if($product->image && file_exists(public_path('storage/' . $product->image)))
-                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                             @else
                                 <x-jewel-placeholder />
                             @endif
@@ -111,7 +116,7 @@
                     <a href="{{ route('news.show', $news) }}" class="jewel-card group">
                         <div class="jewel-card__frame !aspect-[3/2]">
                             @if($news->image && file_exists(public_path('storage/' . $news->image)))
-                                <img src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}">
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}">
                             @else
                                 <x-jewel-placeholder icon="news" />
                             @endif

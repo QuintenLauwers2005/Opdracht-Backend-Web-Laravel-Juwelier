@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\JewelryCategory;
 use App\Models\JewelryProduct;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -36,7 +37,7 @@ class AdminJewelryController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = app(ImageUploader::class)->store($request->file('image'), 'products');
         }
 
         JewelryProduct::create($validated);
@@ -67,7 +68,7 @@ class AdminJewelryController extends Controller
             if ($jewelry->image) {
                 Storage::disk('public')->delete($jewelry->image);
             }
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = app(ImageUploader::class)->store($request->file('image'), 'products');
         }
 
         $jewelry->update($validated);

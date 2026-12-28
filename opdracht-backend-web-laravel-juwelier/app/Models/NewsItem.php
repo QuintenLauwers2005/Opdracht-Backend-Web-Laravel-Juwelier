@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class NewsItem extends Model
 {
@@ -32,14 +34,20 @@ class NewsItem extends Model
 
     // Relatie: Een nieuwsbericht hoort bij één gebruiker (auteur)
     // Gebruik: $newsItem->user geeft je het User object van de auteur
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     // Relatie: Een nieuwsbericht kan meerdere reacties hebben
     // Gebruik: $newsItem->comments geeft je alle comments bij dit nieuwsbericht
-    public function comments()
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }

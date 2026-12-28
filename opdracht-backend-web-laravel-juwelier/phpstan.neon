@@ -1,0 +1,15 @@
+# Statische analyse met Larastan (PHPStan voor Laravel).
+# Vindt fouten zonder de code uit te voeren: onbestaande methodes, verkeerde
+# types, null-waarden die niet afgehandeld worden, ...
+# Uitvoeren: vendor/bin/phpstan analyse
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    tmpDir: storage/framework/cache/phpstan

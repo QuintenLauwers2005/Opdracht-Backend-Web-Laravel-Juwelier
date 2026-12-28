@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Nieuws - Juwelier Hendrickx')
+@section('meta_description', 'Nieuws van Juwelier Hendrickx in Vilvoorde: nieuwe collecties, acties en verhalen uit ons atelier.')
 
 @section('content')
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -15,7 +16,7 @@
                 <a href="{{ route('news.show', $news) }}" class="jewel-card group">
                     <div class="jewel-card__frame !aspect-[3/2]">
                         @if($news->image && file_exists(public_path('storage/' . $news->image)))
-                            <img src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}">
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}">
                         @else
                             <x-jewel-placeholder icon="news" />
                         @endif

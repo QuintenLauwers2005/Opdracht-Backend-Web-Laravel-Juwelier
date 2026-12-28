@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -38,9 +39,15 @@ class AppServiceProvider extends ServiceProvider
         // Wachtwoordregels die overal gebruikt worden (registratie, profiel, beheer)
         Password::defaults(function () use ($isProduction) {
             return $isProduction
-                ? Password::min(10)->letters()->mixedCase()->numbers()
+                // uncompromised(): weigert wachtwoorden die in bekende datalekken
+                // voorkomen (Have I Been Pwned). Er wordt enkel een stukje van de
+                // hash verstuurd, nooit het wachtwoord zelf.
+                ? Password::min(10)->letters()->mixedCase()->numbers()->uncompromised()
                 : Password::min(8);
         });
+
+        // Winkelgegevens (adres, telefoon, openingsuren) beschikbaar in elke view
+        View::share('store', config('shop.store'));
 
         $this->configureRateLimiting();
     }
@@ -69,6 +76,11 @@ class AppServiceProvider extends ServiceProvider
         // Wachtwoord-reset mails: 5 per uur per IP-adres
         RateLimiter::for('password-reset', function (Request $request) {
             return Limit::perHour(5)->by($request->ip());
+        });
+
+        // Tweestapsverificatie: 5 codes per minuut per login-poging
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id') ?: $request->ip());
         });
 
         // Profiel bijwerken (incl. wachtwoord wijzigen): 10 per minuut

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JewelryProduct extends Model
 {
@@ -26,7 +27,10 @@ class JewelryProduct extends Model
     }
 
     // Many-to-One: Product belongs to Category
-    public function category()
+    /**
+     * @return BelongsTo<JewelryCategory, $this>
+     */
+    public function category(): BelongsTo
     {
         return $this->belongsTo(JewelryCategory::class, 'jewelry_category_id');
     }

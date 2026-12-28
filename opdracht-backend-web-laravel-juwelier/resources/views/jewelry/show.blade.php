@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('title', $product->name . ' - Juwelier Hendrickx')
+@section('meta_description', Str::limit(strip_tags((string) $product->description), 155))
+@if($product->image)
+    @section('og_image', asset('storage/' . $product->image))
+@endif
 
 @section('content')
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -66,7 +70,7 @@
                         <a href="{{ route('jewelry.show', $related) }}" class="jewel-card group">
                             <div class="jewel-card__frame">
                                 @if($related->image && file_exists(public_path('storage/' . $related->image)))
-                                    <img src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->name }}">
+                                    <img loading="lazy" decoding="async" src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->name }}">
                                 @else
                                     <x-jewel-placeholder />
                                 @endif

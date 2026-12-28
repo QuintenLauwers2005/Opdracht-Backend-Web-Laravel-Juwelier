@@ -5,6 +5,10 @@
 
 {{-- Stel de paginatitel in (verschijnt in browsertab) --}}
 @section('title', $newsItem->title . ' - Juwelier Hendrickx')
+@section('meta_description', Str::limit(strip_tags((string) $newsItem->content), 155))
+@if($newsItem->image)
+    @section('og_image', asset('storage/' . $newsItem->image))
+@endif
 
 {{-- Hier begint de hoofdinhoud van de pagina --}}
 @section('content')
@@ -41,6 +45,12 @@
 
             {{-- Formulier alleen voor ingelogde gebruikers --}}
             @auth
+                @unless(auth()->user()->hasVerifiedEmail())
+                    <p class="panel mt-8 p-6 text-ink-soft">
+                        Bevestig eerst uw e-mailadres om te kunnen reageren.
+                        <a href="{{ route('verification.notice') }}" class="link-gold">Bevestigingsmail opnieuw versturen</a>
+                    </p>
+                @else
                 <form action="{{ route('comments.store', $newsItem) }}" method="POST" class="panel mt-8 p-6 sm:p-8">
                     {{-- CSRF token voor beveiliging (Laravel vereist dit bij POST requests) --}}
                     @csrf
@@ -53,6 +63,7 @@
                         <button type="submit" class="btn-primary">Plaats reactie</button>
                     </div>
                 </form>
+                @endunless
             @else
                 <p class="mt-6 text-ink-soft">
                     <a href="{{ route('login') }}" class="link-gold">Log in</a>

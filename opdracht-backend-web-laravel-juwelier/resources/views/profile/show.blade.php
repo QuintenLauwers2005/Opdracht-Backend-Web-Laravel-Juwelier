@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', ($user->username ?? $user->name) . ' - Profiel')
+@section('noindex', true)
 
 @section('content')
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -35,14 +36,15 @@
                 @endif
 
                 <!-- Profielgegevens -->
+                @php($showBirthday = $user->birthdayVisibleTo(auth()->user()))
                 <dl class="mx-auto mt-10 grid max-w-md grid-cols-1 gap-6 border-y border-line py-6 sm:grid-cols-2">
-                    @if($user->birthday)
+                    @if($showBirthday)
                         <div>
                             <dt class="text-[0.65rem] uppercase tracking-[0.22em] text-ink-muted">Verjaardag</dt>
                             <dd class="mt-1 font-serif text-lg">{{ $user->birthday->locale('nl')->translatedFormat('j F Y') }}</dd>
                         </div>
                     @endif
-                    <div class="{{ $user->birthday ? '' : 'sm:col-span-2' }}">
+                    <div class="{{ $showBirthday ? '' : 'sm:col-span-2' }}">
                         <dt class="text-[0.65rem] uppercase tracking-[0.22em] text-ink-muted">Lid sinds</dt>
                         <dd class="mt-1 font-serif text-lg">{{ $user->created_at->locale('nl')->translatedFormat('j F Y') }}</dd>
                     </div>

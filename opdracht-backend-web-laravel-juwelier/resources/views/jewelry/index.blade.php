@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Juwelen Collectie - Juwelier Hendrickx')
+@section('meta_description', 'De collectie van Juwelier Hendrickx: ringen, kettingen, armbanden, oorbellen en horloges in goud en diamant. Kom ze bekijken in onze winkel in Vilvoorde.')
 
 @section('content')
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -31,7 +32,7 @@
                 <a href="{{ route('jewelry.show', $product) }}" class="jewel-card group">
                     <div class="jewel-card__frame">
                         @if($product->image && file_exists(public_path('storage/' . $product->image)))
-                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                         @else
                             <x-jewel-placeholder />
                         @endif

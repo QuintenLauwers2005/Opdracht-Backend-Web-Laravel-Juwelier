@@ -27,6 +27,13 @@ class IsAdmin
             abort(403, 'Geen toegang. Alleen admins hebben toegang tot deze pagina.');
         }
 
+        // Beheerders moeten (in productie) tweestapsverificatie gebruiken.
+        // Zonder 2FA sturen we ze eerst naar de pagina om het in te stellen.
+        if (config('shop.admin_requires_2fa') && ! auth()->user()->hasTwoFactorEnabled()) {
+            return redirect()->route('two-factor.show')
+                ->with('error', 'Stel eerst tweestapsverificatie in om het beheerpaneel te gebruiken.');
+        }
+
         // Als de controle slaagt, laat de gebruiker door naar de volgende stap
         // $next($request) = ga verder met de request (roep de controller aan)
         return $next($request);

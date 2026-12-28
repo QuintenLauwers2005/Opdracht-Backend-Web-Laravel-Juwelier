@@ -9,7 +9,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        $this->verified([
             'name' => 'Jan Janssens',
             'email' => 'jan@example.com',
             'password' => bcrypt('password'),
@@ -18,7 +18,7 @@ class UserSeeder extends Seeder
             'about_me' => 'Liefhebber van exclusieve sieraden en luxe horloges.',
         ]);
 
-        User::create([
+        $this->verified([
             'name' => 'Marie Peeters',
             'email' => 'marie@example.com',
             'password' => bcrypt('password'),
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             'about_me' => 'Verzamelaar van antieke ringen en vintage juwelen.',
         ]);
 
-        User::create([
+        $this->verified([
             'name' => 'Pieter De Vries',
             'email' => 'pieter@example.com',
             'password' => bcrypt('password'),
@@ -35,5 +35,17 @@ class UserSeeder extends Seeder
             'birthday' => '1995-03-10',
             'about_me' => 'Specialist in diamanten en edelstenen.',
         ]);
+    }
+
+    /**
+     * Demo-accounts met een bevestigd e-mailadres (zodat ze kunnen reageren).
+     */
+    private function verified(array $attributes): User
+    {
+        $user = new User($attributes);
+        $user->email_verified_at = now();
+        $user->save();
+
+        return $user;
     }
 }

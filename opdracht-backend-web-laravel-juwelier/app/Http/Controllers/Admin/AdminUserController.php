@@ -38,6 +38,8 @@ class AdminUserController extends Controller
         ]);
         // is_admin is niet mass-assignable, daarom expliciet zetten
         $user->is_admin = $request->boolean('is_admin');
+        // Door de beheerder aangemaakt: e-mailadres geldt als bevestigd
+        $user->email_verified_at = now();
         $user->save();
 
         return redirect()->route('admin.users.index')
