@@ -3,55 +3,50 @@
 @section('title', 'Juwelen Collectie - Juwelier Hendrickx')
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 class="text-4xl font-bold text-gray-800 mb-8">Onze Collectie</h1>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header class="mb-12 text-center">
+            <p class="eyebrow">Juwelier Hendrickx</p>
+            <h1 class="page-title mt-3">Onze collectie</h1>
+            <div class="ornament mt-5"><span class="text-[0.6rem]">◆</span></div>
+        </header>
 
-        <!-- Filter -->
-        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-            <form method="GET" action="{{ route('jewelry.index') }}">
-                <div class="flex items-end gap-4">
-                    <div class="flex-1">
-                        <label for="category" class="block text-gray-700 font-semibold mb-2">Filter op categorie</label>
-                        <select name="category" id="category" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                            <option value="">Alle categorieën</option>
-                            @foreach($categories as $category)
-                                <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">
-                        Filter
-                    </button>
-                </div>
-            </form>
-        </div>
+        {{-- Filter op categorie --}}
+        <form method="GET" action="{{ route('jewelry.index') }}" class="mb-14 flex flex-col items-center justify-center gap-4 border-y border-line py-5 sm:flex-row sm:gap-6">
+            <label for="category" class="text-[0.7rem] uppercase tracking-[0.22em] text-ink-soft">Categorie</label>
+            <select name="category" id="category" onchange="this.form.submit()"
+                    class="min-w-[14rem] border-0 border-b border-ink/20 bg-transparent py-1.5 pl-0 pr-8 font-serif text-lg text-ink focus:border-gold-500 focus:ring-0">
+                <option value="">Alle categorieën</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+            <noscript><button type="submit" class="btn-outline !py-2">Filter</button></noscript>
+        </form>
 
-        <!-- Products Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
+        {{-- Producten --}}
+        <div class="mb-16 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
             @forelse($products as $product)
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
-                    <div class="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
+                <a href="{{ route('jewelry.show', $product) }}" class="jewel-card group">
+                    <div class="jewel-card__frame">
                         @if($product->image && file_exists(public_path('storage/' . $product->image)))
-                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                         @else
-                            <span class="text-5xl">💍</span>
+                            <x-jewel-placeholder />
                         @endif
                     </div>
-                    <div class="p-4">
-                        <span class="text-xs text-gray-500 uppercase">{{ $product->category->name }}</span>
-                        <h3 class="font-bold text-lg mb-2">{{ $product->name }}</h3>
-                        <p class="text-gray-600 text-sm mb-3">{{ Str::limit($product->description, 80) }}</p>
-                        <p class="text-indigo-600 font-bold text-xl mb-3">€{{ number_format($product->price, 2, ',', '.') }}</p>
-                        <a href="{{ route('jewelry.show', $product) }}" class="block text-center bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
-                            Bekijk Details
-                        </a>
+                    <div class="mt-5 text-center">
+                        <p class="text-[0.65rem] uppercase tracking-[0.25em] text-ink-muted">{{ $product->category->name }}</p>
+                        <h3 class="mt-1.5 font-serif text-xl transition group-hover:text-gold-700">{{ $product->name }}</h3>
+                        <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-ink-soft">{{ Str::limit($product->description, 70) }}</p>
+                        <p class="mt-3 text-sm tracking-wide text-ink">€ {{ number_format($product->price, 2, ',', '.') }}</p>
                     </div>
-                </div>
+                </a>
             @empty
-                <div class="col-span-4 text-center py-12">
-                    <p class="text-gray-500 text-lg">Geen producten gevonden in deze categorie.</p>
+                <div class="col-span-full py-16 text-center">
+                    <p class="font-serif text-2xl italic text-ink-soft">Geen juwelen gevonden in deze categorie.</p>
+                    <a href="{{ route('jewelry.index') }}" class="link-gold mt-6 inline-block">Toon alles</a>
                 </div>
             @endforelse
         </div>

@@ -3,54 +3,60 @@
 @section('title', 'Contact - Juwelier Hendrickx')
 
 @section('content')
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 class="text-4xl font-bold text-gray-800 mb-8">Contacteer Ons</h1>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <header class="mb-14 text-center">
+            <p class="eyebrow">Wij staan voor u klaar</p>
+            <h1 class="page-title mt-3">Contacteer ons</h1>
+            <div class="ornament mt-5"><span class="text-[0.6rem]">◆</span></div>
+        </header>
 
-        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-            <form action="{{ route('contact.store') }}" method="POST">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
+            {{-- Formulier --}}
+            <form action="{{ route('contact.store') }}" method="POST" class="panel p-8 sm:p-12">
                 @csrf
 
-                <div class="mb-4">
-                    <label for="name" class="block text-gray-700 font-semibold mb-2">naam</label>
-                    <input type="text" name="name" id="name" value="{{ old('name') }}" required
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                    <div>
+                        <label for="name" class="field-label">Naam</label>
+                        <input type="text" name="name" id="name" value="{{ old('name') }}" required class="field">
+                    </div>
+                    <div>
+                        <label for="email" class="field-label">E-mail</label>
+                        <input type="email" name="email" id="email" value="{{ old('email') }}" required class="field">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="subject" class="field-label">Onderwerp</label>
+                        <input type="text" name="subject" id="subject" value="{{ old('subject') }}" required class="field">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="message" class="field-label">Bericht</label>
+                        <textarea name="message" id="message" rows="6" required class="field resize-y">{{ old('message') }}</textarea>
+                    </div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="email" class="block text-gray-700 font-semibold mb-2">e-mail</label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" required
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                </div>
-
-                <div class="mb-4">
-                    <label for="subject" class="block text-gray-700 font-semibold mb-2">onderwerp</label>
-                    <input type="text" name="subject" id="subject" value="{{ old('subject') }}" required
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                </div>
-
-                <div class="mb-4">
-                    <label for="message" class="block text-gray-700 font-semibold mb-2">bericht</label>
-                    <textarea name="message" id="message" rows="6" required
-                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ old('message') }}</textarea>
-                </div>
-
-                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
-                    Verstuur bericht
-                </button>
+                <button type="submit" class="btn-primary mt-10 w-full sm:w-auto">Verstuur bericht</button>
             </form>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-lg shadow-md p-6">
-                <h3 class="font-bold text-lg mb-4">Adres</h3>
-                <p>Leuvensestraat 3</p>
-                <p>1800 Vilvoorde</p>
-            </div>
-            <div class="bg-white rounded-lg shadow-md p-6">
-                <h3 class="font-bold text-lg mb-4">Contact</h3>
-                <p>Tel: 02 251 50 35</p>
-                <p>Email: info@juwelierhendrickx.be</p>
-            </div>
+            {{-- Gegevens --}}
+            <aside class="space-y-10">
+                <div>
+                    <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Adres</h3>
+                    <p class="mt-3 font-serif text-xl leading-snug">Leuvensestraat 3<br>1800 Vilvoorde</p>
+                </div>
+                <div>
+                    <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Contact</h3>
+                    <p class="mt-3 font-serif text-xl leading-snug">02 251 50 35</p>
+                    <a href="mailto:info@juwelierhendrickx.be" class="mt-1 block text-ink-soft hover:text-gold-700">info@juwelierhendrickx.be</a>
+                </div>
+                <div>
+                    <h3 class="text-[0.7rem] font-sans font-medium uppercase tracking-[0.25em] !text-gold-600">Openingsuren</h3>
+                    <dl class="mt-3 space-y-1 text-ink-soft">
+                        <div class="flex justify-between"><dt>Di, Do – Za</dt><dd>10:00 – 17:00</dd></div>
+                        <div class="flex justify-between"><dt>Woensdag</dt><dd>10:00 – 15:00</dd></div>
+                        <div class="flex justify-between"><dt>Zo – Ma</dt><dd>Gesloten</dd></div>
+                    </dl>
+                </div>
+            </aside>
         </div>
     </div>
 @endsection

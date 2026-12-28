@@ -1,3 +1,211 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Basis
+------------------------------------------------------------------ */
+@layer base {
+    body {
+        @apply bg-ivory text-ink font-sans antialiased;
+        font-weight: 400;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-serif text-ink;
+        font-weight: 500;
+        letter-spacing: 0.005em;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    ::selection {
+        background: theme('colors.gold.200');
+        color: theme('colors.ink.DEFAULT');
+    }
+
+    :focus-visible {
+        outline: 1px solid theme('colors.gold.500');
+        outline-offset: 3px;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Componenten
+------------------------------------------------------------------ */
+@layer components {
+    /* Kleine kapitalen boven titels */
+    .eyebrow {
+        @apply font-sans text-[0.7rem] uppercase tracking-eyebrow text-gold-600;
+        font-weight: 500;
+    }
+
+    .page-title {
+        @apply font-serif text-4xl md:text-5xl text-ink;
+        font-weight: 400;
+    }
+
+    /* Dunne gouden lijn met ruit in het midden */
+    .ornament {
+        @apply flex items-center justify-center gap-3 text-gold-500;
+    }
+    .ornament::before,
+    .ornament::after {
+        content: '';
+        @apply h-px w-12 bg-gold-400/70;
+    }
+
+    /* Knoppen */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-7 py-3 text-[0.72rem] uppercase tracking-[0.2em] font-medium transition duration-300 ease-out;
+    }
+    .btn-primary {
+        @apply btn bg-forest text-ivory hover:bg-gold-600;
+    }
+    .btn-gold {
+        @apply btn bg-gold-500 text-forest-deep hover:bg-gold-300;
+    }
+    .btn-outline {
+        @apply btn border border-ink/25 text-ink hover:border-gold-500 hover:text-gold-700;
+    }
+    .btn-outline-light {
+        @apply btn border border-ivory/30 text-ivory hover:border-gold-300 hover:text-gold-300;
+    }
+
+    .link-gold {
+        @apply text-[0.72rem] uppercase tracking-[0.2em] font-medium text-gold-700 border-b border-gold-400/50 pb-0.5 transition hover:text-ink hover:border-ink;
+    }
+
+    /* Kaarten en panelen */
+    .panel {
+        @apply bg-paper border border-line;
+    }
+
+    /* Formulieren */
+    .field-label {
+        @apply block text-[0.7rem] uppercase tracking-[0.2em] font-medium text-ink-soft mb-2;
+    }
+    .field {
+        @apply w-full bg-paper border-0 border-b border-ink/20 px-0 py-2.5 text-ink placeholder-ink-muted/60 transition focus:border-gold-500 focus:ring-0;
+    }
+
+    /* Productkaart */
+    .jewel-card {
+        @apply block;
+    }
+    .jewel-card__frame {
+        @apply relative aspect-[4/5] overflow-hidden bg-paper border border-line;
+    }
+    .jewel-card__frame::after {
+        /* gouden binnenkader verschijnt bij hover */
+        content: '';
+        @apply pointer-events-none absolute inset-3 border border-gold-400/0 transition duration-500;
+    }
+    .jewel-card:hover .jewel-card__frame::after {
+        @apply border-gold-300/80;
+    }
+    .jewel-card__frame img {
+        @apply h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04];
+    }
+
+    .nav-link {
+        @apply relative py-2 text-[0.72rem] uppercase tracking-[0.2em] font-medium text-ink-soft transition hover:text-ink;
+    }
+    .nav-link::after {
+        content: '';
+        @apply absolute left-1/2 -bottom-0.5 h-px w-0 bg-gold-500 transition-all duration-300;
+    }
+    .nav-link:hover::after,
+    .nav-link.is-active::after {
+        @apply left-0 w-full;
+    }
+    .nav-link.is-active {
+        @apply text-ink;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Blikvanger: het keurmerk-zegel in de hero
+------------------------------------------------------------------ */
+.hallmark {
+    position: relative;
+    width: min(26rem, 78vw);
+    aspect-ratio: 1;
+}
+
+.hallmark__ring {
+    position: absolute;
+    inset: 0;
+    animation: hallmark-spin 90s linear infinite;
+}
+
+.hallmark__glow {
+    position: absolute;
+    inset: 18%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(217, 192, 138, 0.18) 0%, rgba(217, 192, 138, 0) 70%);
+    filter: blur(8px);
+}
+
+/* het licht dat over het goud glijdt */
+.hallmark__sheen {
+    animation: hallmark-sheen 7s ease-in-out infinite;
+}
+
+@keyframes hallmark-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes hallmark-sheen {
+    0%   { transform: translateX(40px); }
+    55%  { transform: translateX(320px); }
+    100% { transform: translateX(320px); }
+}
+
+/* Goudfolie-tekst (voor “1973”) */
+.foil {
+    background: linear-gradient(
+        100deg,
+        #8F703D 0%,
+        #D9C08A 22%,
+        #F5E7C4 32%,
+        #B8955A 45%,
+        #8F703D 60%,
+        #D9C08A 80%,
+        #8F703D 100%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: foil-shift 9s ease-in-out infinite;
+}
+
+@keyframes foil-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}
+
+/* Zacht verschijnen bij laden */
+.reveal {
+    animation: reveal 1.2s cubic-bezier(.2,.7,.2,1) both;
+}
+.reveal-delay-1 { animation-delay: .15s; }
+.reveal-delay-2 { animation-delay: .3s; }
+.reveal-delay-3 { animation-delay: .45s; }
+
+@keyframes reveal {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hallmark__ring,
+    .hallmark__sheen,
+    .foil,
+    .reveal {
+        animation: none !important;
+    }
+}
