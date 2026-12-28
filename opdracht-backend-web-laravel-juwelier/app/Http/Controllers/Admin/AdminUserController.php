@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class AdminUserController extends Controller
 {
@@ -24,15 +25,19 @@ class AdminUserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-            'is_admin' => 'boolean',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'is_admin' => 'nullable|boolean',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
-        $validated['is_admin'] = $request->has('is_admin');
-
-        User::create($validated);
+        $user = new User([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+        // is_admin is niet mass-assignable, daarom expliciet zetten
+        $user->is_admin = $request->boolean('is_admin');
+        $user->save();
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Gebruiker aangemaakt!');
@@ -47,8 +52,8 @@ class AdminUserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8|confirmed',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
         ]);
 
         if ($request->filled('password')) {
@@ -70,7 +75,7 @@ class AdminUserController extends Controller
                 ->with('error', 'Je kunt jezelf niet verwijderen!');
         }
 
-        if ($user->email === 'admin@ehb.be') {
+        if ($user->isOwner()) {
             return redirect()->route('admin.users.index')
                 ->with('error', 'De hoofdadmin kan niet verwijderd worden!');
         }
@@ -83,12 +88,19 @@ class AdminUserController extends Controller
 
     public function toggleAdmin(User $user)
     {
-        if ($user->email === 'admin@ehb.be') {
+        if ($user->isOwner()) {
             return redirect()->route('admin.users.index')
                 ->with('error', 'De hoofdadmin rechten kunnen niet worden aangepast!');
         }
 
-        $user->update(['is_admin' => !$user->is_admin]);
+        // Voorkom dat een admin zichzelf per ongeluk buitensluit
+        if ($user->id === auth()->id()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Je kunt je eigen admin-rechten niet aanpassen!');
+        }
+
+        $user->is_admin = ! $user->is_admin;
+        $user->save();
 
         $message = $user->is_admin
             ? 'Gebruiker is nu admin!'

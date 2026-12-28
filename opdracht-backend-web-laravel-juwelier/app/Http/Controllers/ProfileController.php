@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use App\Models\User;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -37,13 +38,13 @@ class ProfileController extends Controller
             'username' => 'nullable|string|max:255|unique:users,username,' . $user->id,
             'birthday' => 'nullable|date|before:today',
             'about_me' => 'nullable|string|max:500',
-            'profile_photo' => 'nullable|image|max:2048',
+            'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
 
         // Als wachtwoord wordt gewijzigd, voeg extra validatie toe
         if ($request->filled('current_password') || $request->filled('password')) {
             $rules['current_password'] = 'required|current_password';
-            $rules['password'] = 'required|string|min:8|confirmed';
+            $rules['password'] = ['required', 'string', 'confirmed', Password::defaults()];
         }
 
         $validated = $request->validate($rules, [
@@ -51,6 +52,7 @@ class ProfileController extends Controller
             'birthday.before' => 'Verjaardag moet in het verleden zijn',
             'about_me.max' => 'Over mij mag maximaal 500 karakters bevatten',
             'profile_photo.image' => 'Bestand moet een afbeelding zijn',
+            'profile_photo.mimes' => 'Alleen JPG, PNG of WEBP afbeeldingen zijn toegestaan',
             'profile_photo.max' => 'Afbeelding mag maximaal 2MB zijn',
             'current_password.required' => 'Huidig wachtwoord is verplicht om een nieuw wachtwoord in te stellen',
             'current_password.current_password' => 'Het huidige wachtwoord is onjuist',
@@ -97,6 +99,11 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
+
+        // Profielfoto mee opruimen
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+        }
 
         $user->delete();
 

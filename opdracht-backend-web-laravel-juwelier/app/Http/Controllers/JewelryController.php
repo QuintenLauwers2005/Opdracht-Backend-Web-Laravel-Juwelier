@@ -12,11 +12,12 @@ class JewelryController extends Controller
     {
         $query = JewelryProduct::with('category');
 
-        if ($request->has('category') && $request->category != '') {
-            $query->where('jewelry_category_id', $request->category);
+        // Alleen een geldig getal als categorie accepteren
+        if ($request->filled('category')) {
+            $query->where('jewelry_category_id', $request->integer('category'));
         }
 
-        $products = $query->paginate(12);
+        $products = $query->paginate(12)->withQueryString();
         $categories = JewelryCategory::all();
 
         return view('jewelry.index', compact('products', 'categories'));

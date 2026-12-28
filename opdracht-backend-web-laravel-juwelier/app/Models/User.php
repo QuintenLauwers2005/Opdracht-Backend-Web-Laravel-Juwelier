@@ -21,7 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'is_admin',
+        // 'is_admin' staat hier bewust NIET: zo kan niemand zichzelf admin maken
+        // door een extra veld mee te sturen. Admin-rechten worden expliciet gezet.
         'username',
         'birthday',
         'profile_photo',
@@ -51,6 +52,14 @@ class User extends Authenticatable
             'birthday' => 'date',
             'is_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * Is dit de hoofdbeheerder (kan niet verwijderd of gedegradeerd worden)?
+     */
+    public function isOwner(): bool
+    {
+        return strcasecmp($this->email, (string) config('shop.owner_email')) === 0;
     }
 
     public function newsItems(){

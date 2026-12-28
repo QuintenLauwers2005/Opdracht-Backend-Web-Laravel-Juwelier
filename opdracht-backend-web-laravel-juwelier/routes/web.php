@@ -29,21 +29,19 @@ Route::get('/faq', [FaqController::class, 'index'])->name('faq.index');
 
 // Contactpagina's
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');     // Toon contactformulier
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');      // Verstuur contactformulier
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store'); // Verstuur contactformulier (max 5 per 10 min)
 
 // Juwelen pagina's
 Route::get('/juwelen', [JewelryController::class, 'index'])->name('jewelry.index');       // Overzicht alle juwelen
 Route::get('/juwelen/{product}', [JewelryController::class, 'show'])->name('jewelry.show'); // Detailpagina van één juweel
 
-// Openbaar profiel bekijken (van andere gebruikers)
-Route::get('/profiel/{user}', [ProfileController::class, 'show'])->name('profile.show');
-
 // ROUTES VOOR INGELOGDE GEBRUIKERS
 // middleware(['auth']) = je moet ingelogd zijn om deze routes te gebruiken
 Route::middleware(['auth'])->group(function () {
 
-    // Eigen profiel bewerken
+    // Profiel van een gebruiker bekijken (alleen voor ingelogde gebruikers)
     Route::get('/profiel/{user}', [ProfileController::class, 'show'])
+        ->whereNumber('user')
         ->name('profile.show');
 
     // Profiel bewerken (formulier tonen)
@@ -52,13 +50,15 @@ Route::middleware(['auth'])->group(function () {
 
     // Profiel updaten
     Route::put('/profiel', [ProfileController::class, 'update'])
+        ->middleware('throttle:profile')
         ->name('profile.update');
 
     // Account verwijderen
     Route::delete('/profiel', [ProfileController::class, 'destroy'])
+        ->middleware('throttle:profile')
         ->name('profile.destroy');
     // Reactie plaatsen bij een nieuwsbericht
-    Route::post('/nieuws/{newsItem}/reacties', [CommentController::class, 'store'])->name('comments.store');
+    Route::post('/nieuws/{newsItem}/reacties', [CommentController::class, 'store'])->middleware('throttle:comments')->name('comments.store');
 });
 
 // ADMIN ROUTES (alleen voor beheerders)

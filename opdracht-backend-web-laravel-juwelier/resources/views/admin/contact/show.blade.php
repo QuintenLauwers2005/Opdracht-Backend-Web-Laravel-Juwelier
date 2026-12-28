@@ -55,7 +55,7 @@
                 <form action="{{ route('admin.contact.destroy', $message) }}" method="POST" class="inline">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700" onclick="return confirm('Ben je zeker dat je dit bericht wilt verwijderen?')">
+                    <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700" data-confirm="Ben je zeker dat je dit bericht wilt verwijderen?">
                         Verwijder bericht
                     </button>
 

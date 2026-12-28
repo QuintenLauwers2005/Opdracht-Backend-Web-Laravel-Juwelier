@@ -15,6 +15,12 @@
             <form action="{{ route('contact.store') }}" method="POST" class="panel p-8 sm:p-12">
                 @csrf
 
+                {{-- Honeypot tegen spambots: onzichtbaar voor mensen, niet invullen --}}
+                <div class="absolute -left-[9999px]" aria-hidden="true">
+                    <label for="website">Laat dit veld leeg</label>
+                    <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
+                </div>
+
                 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
                     <div>
                         <label for="name" class="field-label">Naam</label>

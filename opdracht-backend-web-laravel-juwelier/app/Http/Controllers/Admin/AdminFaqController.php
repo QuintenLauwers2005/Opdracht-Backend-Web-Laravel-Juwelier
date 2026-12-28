@@ -35,7 +35,7 @@ class AdminFaqController extends Controller
         $validated = $request->validate([
             'faq_category_id' => 'required|exists:faq_categories,id',
             'question' => 'required|string|max:255',
-            'answer' => 'required|string',
+            'answer' => 'required|string|max:5000',
             'order' => 'nullable|integer|min:0',
         ]);
         $validated['order'] = $validated['order'] ?? 0;
@@ -71,7 +71,7 @@ class AdminFaqController extends Controller
         $validated = $request->validate([
             'faq_category_id' => 'required|exists:faq_categories,id',
             'question' => 'required|string|max:255',
-            'answer' => 'required|string',
+            'answer' => 'required|string|max:5000',
             'order' => 'nullable|integer|min:0',
         ]);
 

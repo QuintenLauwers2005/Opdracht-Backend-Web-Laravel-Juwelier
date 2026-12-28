@@ -52,7 +52,7 @@
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Ben je zeker dat je dit bericht wilt verwijderen?')">
+                                <button type="submit" class="text-red-600 hover:text-red-900" data-confirm="Ben je zeker dat je dit bericht wilt verwijderen?">
                                     verwijder
                                 </button>
 

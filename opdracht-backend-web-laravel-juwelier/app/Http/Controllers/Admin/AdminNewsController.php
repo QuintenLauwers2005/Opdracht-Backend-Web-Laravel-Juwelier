@@ -33,7 +33,7 @@ class AdminNewsController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',      // Verplicht, max 255 tekens
             'content' => 'required|string',             // Verplicht, tekst
-            'image' => 'required|image|max:2048',       // Verplicht, moet afbeelding zijn, max 2MB
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',       // Verplicht, moet afbeelding zijn, max 2MB
             'publication_date' => 'required|date',      // Verplicht, moet geldige datum zijn
         ]);
 
@@ -68,7 +68,7 @@ class AdminNewsController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'image' => 'nullable|image|max:2048',      // Optioneel: alleen als je nieuwe foto upload
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',      // Optioneel: alleen als je nieuwe foto upload
             'publication_date' => 'required|date',
         ]);
 

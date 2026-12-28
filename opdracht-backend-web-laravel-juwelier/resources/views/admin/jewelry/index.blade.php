@@ -52,7 +52,7 @@
                             <form action="{{ route('admin.jewelry.destroy', $product) }}" method="POST" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Weet je zeker dat je dit product wilt verwijderen?')">
+                                <button type="submit" class="text-red-600 hover:text-red-900" data-confirm="Weet je zeker dat je dit product wilt verwijderen?">
                                     Verwijder
                                 </button>
                             </form>

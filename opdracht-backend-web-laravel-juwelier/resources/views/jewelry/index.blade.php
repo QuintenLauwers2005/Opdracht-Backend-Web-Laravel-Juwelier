@@ -13,7 +13,7 @@
         {{-- Filter op categorie --}}
         <form method="GET" action="{{ route('jewelry.index') }}" class="mb-14 flex flex-col items-center justify-center gap-4 border-y border-line py-5 sm:flex-row sm:gap-6">
             <label for="category" class="text-[0.7rem] uppercase tracking-[0.22em] text-ink-soft">Categorie</label>
-            <select name="category" id="category" onchange="this.form.submit()"
+            <select name="category" id="category" data-autosubmit
                     class="min-w-[14rem] border-0 border-b border-ink/20 bg-transparent py-1.5 pl-0 pr-8 font-serif text-lg text-ink focus:border-gold-500 focus:ring-0">
                 <option value="">Alle categorieën</option>
                 @foreach($categories as $category)

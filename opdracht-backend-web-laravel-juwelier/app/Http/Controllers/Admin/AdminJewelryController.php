@@ -27,9 +27,9 @@ class AdminJewelryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:9999999',
             'stock' => 'required|integer|min:0',
-            'image' => 'required|image|max:2048',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             'jewelry_category_id' => 'required|exists:jewelry_categories,id',
         ]);
 
@@ -54,9 +54,9 @@ class AdminJewelryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:9999999',
             'stock' => 'required|integer|min:0',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'jewelry_category_id' => 'required|exists:jewelry_categories,id',
         ]);
 
