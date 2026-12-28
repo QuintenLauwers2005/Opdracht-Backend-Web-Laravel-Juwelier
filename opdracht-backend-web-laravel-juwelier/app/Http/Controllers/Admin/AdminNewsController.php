@@ -75,7 +75,7 @@ class AdminNewsController extends Controller
         // Als er een nieuwe afbeelding is geüpload
         if ($request->hasFile('image')) {
             // Verwijder eerst de oude afbeelding als die bestaat
-            if($news->image){
+            if ($news->image) {
                 Storage::disk('public')->delete($news->image);
             }
             // Sla de nieuwe afbeelding op
@@ -94,7 +94,7 @@ class AdminNewsController extends Controller
     public function destroy(NewsItem $news)
     {
         // Verwijder eerst de gekoppelde afbeelding van de server
-        if($news->image){
+        if ($news->image) {
             Storage::disk('public')->delete($news->image);
         }
 

@@ -13,6 +13,7 @@ class AdminUserController extends Controller
     public function index()
     {
         $users = User::orderBy('created_at', 'desc')->paginate(15);
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -52,7 +53,7 @@ class AdminUserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
             'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
         ]);
 

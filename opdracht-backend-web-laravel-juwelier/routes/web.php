@@ -1,17 +1,17 @@
 <?php
 
 // Import alle benodigde controllers
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\NewsController;
-use App\Http\Controllers\FaqController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\JewelryController;
-use App\Http\Controllers\CommentController;
-use App\Http\Controllers\Admin\AdminNewsController;
-use App\Http\Controllers\Admin\AdminFaqController;
-use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Admin\AdminJewelryController;
 use App\Http\Controllers\Admin\AdminContactController;
+use App\Http\Controllers\Admin\AdminFaqController;
+use App\Http\Controllers\Admin\AdminJewelryController;
+use App\Http\Controllers\Admin\AdminNewsController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FaqController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JewelryController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -73,24 +73,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     })->name('dashboard');
 
     // CRUD voor nieuwsberichten (7 routes: index, create, store, show, edit, update, destroy)
-    Route::resource('news', App\Http\Controllers\Admin\AdminNewsController::class);
+    Route::resource('news', AdminNewsController::class);
 
     // CRUD voor FAQ (zonder 'show' pagina)
-    Route::resource('faq', App\Http\Controllers\Admin\AdminFaqController::class)->except(['show']);
+    Route::resource('faq', AdminFaqController::class)->except(['show']);
 
     // CRUD voor gebruikers beheren
-    Route::resource('users', App\Http\Controllers\Admin\AdminUserController::class);
+    Route::resource('users', AdminUserController::class);
 
     // Extra route: zet gebruiker admin aan/uit
-    Route::post('/users/{user}/toggle-admin', [App\Http\Controllers\Admin\AdminUserController::class, 'toggleAdmin'])->name('users.toggle-admin');
+    Route::post('/users/{user}/toggle-admin', [AdminUserController::class, 'toggleAdmin'])->name('users.toggle-admin');
 
     // CRUD voor juwelen beheren
-    Route::resource('jewelry', App\Http\Controllers\Admin\AdminJewelryController::class);
+    Route::resource('jewelry', AdminJewelryController::class);
 
     // Contactberichten beheren (alleen bekijken en verwijderen)
-    Route::get('/contact', [App\Http\Controllers\Admin\AdminContactController::class, 'index'])->name('contact.index');        // Overzicht
-    Route::get('/contact/{message}', [App\Http\Controllers\Admin\AdminContactController::class, 'show'])->name('contact.show'); // Detail
-    Route::delete('/contact/{message}', [App\Http\Controllers\Admin\AdminContactController::class, 'destroy'])->name('contact.destroy'); // Verwijder
+    Route::get('/contact', [AdminContactController::class, 'index'])->name('contact.index');        // Overzicht
+    Route::get('/contact/{message}', [AdminContactController::class, 'show'])->name('contact.show'); // Detail
+    Route::delete('/contact/{message}', [AdminContactController::class, 'destroy'])->name('contact.destroy'); // Verwijder
 });
 
 // Laad de standaard Laravel authenticatie routes (login, register, etc.)

@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
         if (blank($password) || strlen($password) < 12) {
             throw new RuntimeException(
                 'Zet ADMIN_INITIAL_PASSWORD (minstens 12 tekens) in .env voor je in productie seedt. '
-                . 'Verwijder het daarna weer uit .env.'
+                .'Verwijder het daarna weer uit .env.'
             );
         }
 

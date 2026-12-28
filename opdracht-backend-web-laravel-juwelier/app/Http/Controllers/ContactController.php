@@ -49,7 +49,7 @@ class ContactController extends Controller
                 function ($message) use ($validated) {
                     $message->to(config('shop.contact_email'))
                         ->replyTo($validated['email'], $validated['name'])
-                        ->subject('Nieuw contactbericht: ' . $validated['subject']);
+                        ->subject('Nieuw contactbericht: '.$validated['subject']);
                 }
             );
         } catch (Throwable $e) {

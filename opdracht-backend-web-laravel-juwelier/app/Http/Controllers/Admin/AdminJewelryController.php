@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\JewelryProduct;
 use App\Models\JewelryCategory;
+use App\Models\JewelryProduct;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,12 +13,14 @@ class AdminJewelryController extends Controller
     public function index()
     {
         $products = JewelryProduct::with('category')->orderBy('created_at', 'desc')->paginate(15);
+
         return view('admin.jewelry.index', compact('products'));
     }
 
     public function create()
     {
         $categories = JewelryCategory::orderBy('name')->get();
+
         return view('admin.jewelry.create', compact('categories'));
     }
 
@@ -46,6 +48,7 @@ class AdminJewelryController extends Controller
     public function edit(JewelryProduct $jewelry)
     {
         $categories = JewelryCategory::orderBy('name')->get();
+
         return view('admin.jewelry.edit', compact('jewelry', 'categories'));
     }
 

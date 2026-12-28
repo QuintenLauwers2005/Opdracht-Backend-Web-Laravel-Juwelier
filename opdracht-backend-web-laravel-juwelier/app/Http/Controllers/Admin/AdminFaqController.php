@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Models\FaqCategory;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class AdminFaqController extends Controller
@@ -15,6 +15,7 @@ class AdminFaqController extends Controller
     public function index()
     {
         $categories = FaqCategory::with('faqs')->orderBy('order')->get();
+
         return view('admin.faq.index', compact('categories'));
     }
 
@@ -24,6 +25,7 @@ class AdminFaqController extends Controller
     public function create()
     {
         $categories = FaqCategory::orderBy('name')->get();
+
         return view('admin.faq.create', compact('categories'));
     }
 
@@ -60,6 +62,7 @@ class AdminFaqController extends Controller
     public function edit(Faq $faq)
     {
         $categories = FaqCategory::orderBy('name')->get();
+
         return view('admin.faq.edit', compact('faq', 'categories'));
     }
 
@@ -88,6 +91,7 @@ class AdminFaqController extends Controller
     public function destroy(Faq $faq)
     {
         $faq->delete();
+
         return redirect()->route('admin.faq.index')
             ->with('success', 'FAQ vraag verwijderd!');
     }

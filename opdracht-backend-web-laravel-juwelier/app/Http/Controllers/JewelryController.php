@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\JewelryProduct;
 use App\Models\JewelryCategory;
+use App\Models\JewelryProduct;
 use Illuminate\Http\Request;
 
 class JewelryController extends Controller

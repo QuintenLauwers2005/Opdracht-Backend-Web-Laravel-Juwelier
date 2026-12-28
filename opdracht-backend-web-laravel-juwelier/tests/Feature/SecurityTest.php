@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ContactMessage;
+use App\Models\NewsItem;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -175,7 +176,7 @@ test('the contact form is rate limited', function () {
 
 test('html in comments is escaped', function () {
     $user = User::factory()->create();
-    $news = \App\Models\NewsItem::create([
+    $news = NewsItem::create([
         'title' => 'Test',
         'content' => 'Inhoud',
         'image' => 'news/test.jpg',

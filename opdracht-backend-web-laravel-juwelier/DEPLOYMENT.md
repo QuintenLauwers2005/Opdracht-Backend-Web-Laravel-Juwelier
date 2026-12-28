@@ -5,7 +5,7 @@ ze daarna onderhoudt.
 
 ## 1. Vereisten op de server
 
-- PHP 8.2 of hoger met de extensies `pdo_sqlite` (of `pdo_mysql`), `mbstring`,
+- PHP 8.3 of hoger met de extensies `pdo_sqlite` (of `pdo_mysql`), `mbstring`,
   `openssl`, `fileinfo`, `gd`, `ctype`, `tokenizer`, `xml`
 - Composer 2
 - Node.js 20+ (alleen nodig om de CSS/JS te bouwen; dat kan ook lokaal)
@@ -124,7 +124,30 @@ Test af en toe of een back-up ook echt terug te zetten is.
 Draai de tests na elke wijziging: `php artisan test`. `tests/Feature/SecurityTest.php`
 controleert dat bovenstaande maatregelen blijven werken.
 
-## 7. Regelmatig onderhoud
+## 7. CI-pipeline (GitHub Actions)
+
+Bij elke push naar `master` en bij elke pull request draait
+`.github/workflows/ci.yml` (in de root van de repository) automatisch:
+
+1. **Codestijl**: `pint --test`
+2. **Tests**: alle tests op PHP 8.3 en 8.4
+3. **Beveiligingsaudit**: `composer audit` en `npm audit`
+4. **Productiebuild**: installatie zonder ontwikkeltools, migratie, seeden,
+   caches, en daarna een controle dat de belangrijkste pagina's laden en
+   de security headers aanwezig zijn
+
+Elke maandag draait de pipeline ook vanzelf, om nieuwe kwetsbaarheden in
+packages op te sporen. Zet de site enkel online als alle jobs groen zijn.
+
+Dezelfde controles lokaal draaien (behalve de productiebuild):
+
+```bash
+composer ci
+```
+
+Faalt de stijlcontrole, dan zet `vendor/bin/pint` de opmaak automatisch recht.
+
+## 8. Regelmatig onderhoud
 
 - Maandelijks: `composer audit` en `npm audit` uitvoeren en packages bijwerken
   (`composer update`, `npm update`), daarna `php artisan test`.
@@ -133,7 +156,7 @@ controleert dat bovenstaande maatregelen blijven werken.
   Koppel die aan een monitoringdienst (bv. UptimeRobot) voor een melding
   bij downtime.
 
-## 8. Achter een proxy of load balancer
+## 9. Achter een proxy of load balancer
 
 Zit de site achter Cloudflare of een load balancer die HTTPS afhandelt,
 voeg dan in `bootstrap/app.php` binnen `withMiddleware` toe:

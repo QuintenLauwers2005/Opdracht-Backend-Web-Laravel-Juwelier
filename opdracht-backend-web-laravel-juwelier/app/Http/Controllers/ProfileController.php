@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
-use App\Models\User;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
@@ -19,6 +18,7 @@ class ProfileController extends Controller
     {
         return view('profile.show', compact('user'));
     }
+
     public function edit(Request $request): View
     {
         return view('profile.edit', [
@@ -35,7 +35,7 @@ class ProfileController extends Controller
 
         // Basis validatie
         $rules = [
-            'username' => 'nullable|string|max:255|unique:users,username,' . $user->id,
+            'username' => 'nullable|string|max:255|unique:users,username,'.$user->id,
             'birthday' => 'nullable|date|before:today',
             'about_me' => 'nullable|string|max:500',
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',

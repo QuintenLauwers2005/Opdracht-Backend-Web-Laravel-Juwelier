@@ -1,0 +1,215 @@
+# CI-pipeline voor Juwelier Hendrickx
+#
+# Draait automatisch bij elke push en pull request naar master, en kan ook
+# handmatig gestart worden via het tabblad "Actions" op GitHub.
+#
+# Jobs (lopen parallel):
+#   1. Codestijl         - Laravel Pint controleert de opmaak van de PHP-code
+#   2. Tests             - alle Pest-tests op PHP 8.3 en 8.4
+#   3. Beveiligingsaudit - zoekt bekende kwetsbaarheden in PHP- en npm-packages
+#   4. Productiebuild    - installeert de site zoals op een echte server en
+#                          controleert of hij opstart met de juiste headers
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  # Elke maandag om 06:00: nieuwe kwetsbaarheden verschijnen ook zonder codewijziging
+  schedule:
+    - cron: '0 6 * * 1'
+
+# Een nieuwe push annuleert een nog lopende run van dezelfde branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # De Laravel-app staat in een submap van de repository
+    working-directory: opdracht-backend-web-laravel-juwelier
+
+env:
+  APP_DIR: opdracht-backend-web-laravel-juwelier
+
+jobs:
+  # ------------------------------------------------------------------
+  style:
+    name: Codestijl (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Composer-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles(format('{0}/composer.lock', env.APP_DIR)) }}
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Pint (alleen controleren, niets aanpassen)
+        run: vendor/bin/pint --test
+
+  # ------------------------------------------------------------------
+  tests:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, gd
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      - name: Composer-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles(format('{0}/composer.lock', env.APP_DIR)) }}
+
+      - name: PHP-packages installeren
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Frontend bouwen (views hebben het Vite-manifest nodig)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Omgeving voorbereiden
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Tests draaien
+        run: php artisan test
+
+  # ------------------------------------------------------------------
+  audit:
+    name: Beveiligingsaudit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bekende kwetsbaarheden in PHP-packages
+        run: composer audit --no-interaction --locked
+
+      - name: Bekende kwetsbaarheden in npm-packages (vanaf "high")
+        run: npm audit --audit-level=high
+
+  # ------------------------------------------------------------------
+  production:
+    name: Productiebuild
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Laagste ondersteunde versie: zo merk je het als een package
+      # stilletjes een nieuwere PHP vereist dan je server heeft
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, gd
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      - name: Installeren zoals op de server (zonder ontwikkeltools)
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+          npm ci
+          npm run build
+          test ! -f public/hot || (echo "public/hot mag niet bestaan in productie" && exit 1)
+
+      - name: Productieconfiguratie
+        run: |
+          cp .env.production.example .env
+          php artisan key:generate --force
+          # Testwaarden voor de pipeline; echte waarden staan enkel op de server
+          sed -i 's|^APP_URL=.*|APP_URL=http://127.0.0.1:8000|' .env
+          sed -i 's|^SHOP_OWNER_EMAIL=.*|SHOP_OWNER_EMAIL=ci-admin@example.com|' .env
+          sed -i 's|^ADMIN_INITIAL_PASSWORD=.*|ADMIN_INITIAL_PASSWORD=Ci-Pipeline-Wachtwoord-123|' .env
+          sed -i 's|^MAIL_MAILER=.*|MAIL_MAILER=log|' .env
+
+      - name: Database en caches
+        run: |
+          touch database/database.sqlite
+          php artisan migrate --force
+          php artisan db:seed --force
+          php artisan storage:link
+          php artisan optimize
+
+      - name: Site starten en controleren
+        run: |
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8000/up > /dev/null && break; sleep 1; done
+
+          check() {
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$1")
+            echo "$1 -> $status (verwacht $2)"
+            [ "$status" = "$2" ]
+          }
+
+          check /up 200
+          check / 200
+          check /juwelen 200
+          check /nieuws 200
+          check /faq 200
+          check /contact 200
+          check /login 200
+          check /admin/dashboard 302
+          check /bestaat-niet 404
+
+          # Security headers moeten in productie aanwezig zijn
+          headers=$(curl -sI http://127.0.0.1:8000/)
+          echo "$headers"
+          echo "$headers" | grep -qi '^content-security-policy:'
+          echo "$headers" | grep -qi '^x-frame-options: DENY'
+          echo "$headers" | grep -qi '^x-content-type-options: nosniff'
+
+          # Foutpagina's mogen in productie geen technische details lekken
+          if curl -s http://127.0.0.1:8000/bestaat-niet | grep -qi 'stack trace\|vendor/laravel'; then
+            echo "Foutpagina toont technische details!" && exit 1
+          fi
+
+      - name: Serverlog bij falen
+        if: failure()
+        run: |
+          cat serve.log || true
+          cat storage/logs/*.log || true

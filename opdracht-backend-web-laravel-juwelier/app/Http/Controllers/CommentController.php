@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\NewsItem;
-use App\Models\Comment;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
-    public function store(Request $request, NewsItem $newsItem){
+    public function store(Request $request, NewsItem $newsItem)
+    {
 
         $validated = $request->validate([
             'content' => 'required|string|min:3|max:1000',

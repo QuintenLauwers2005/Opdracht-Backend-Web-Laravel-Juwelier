@@ -17,9 +17,10 @@ class ContactMessage extends Model
         'is_read',
     ];
 
-    protected function casts(): array{
-        return[
-            'is_read'=>'boolean',
+    protected function casts(): array
+    {
+        return [
+            'is_read' => 'boolean',
         ];
     }
 }
