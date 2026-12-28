@@ -53,7 +53,7 @@ jobs:
           coverage: none
 
       - name: Composer-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.composer/cache/files
           key: composer-${{ hashFiles(format('{0}/composer.lock', env.APP_DIR)) }}
@@ -90,7 +90,7 @@ jobs:
           cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
 
       - name: Composer-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.composer/cache/files
           key: composer-${{ hashFiles(format('{0}/composer.lock', env.APP_DIR)) }}
