@@ -32,7 +32,7 @@
                 <stop offset="1" stop-color="#fff" stop-opacity="0" />
             </linearGradient>
             <clipPath id="hallmark-letter">
-                <text x="200" y="252" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="150" font-weight="500">H</text>
+                <text x="200" y="248" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="150" font-weight="500">H</text>
             </clipPath>
         </defs>
 
@@ -42,12 +42,11 @@
             <path d="M200 326 l4 6 -4 6 -4 -6z" />
         </g>
 
-        <text x="200" y="252" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="150" font-weight="500" fill="url(#hallmark-gold)">H</text>
+        <text x="200" y="248" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="150" font-weight="500" fill="url(#hallmark-gold)">H</text>
 
         <g clip-path="url(#hallmark-letter)">
             <rect class="{{ $static ? 'hidden' : 'hallmark__sheen' }}" x="0" y="100" width="70" height="180" fill="url(#hallmark-shine)" />
         </g>
 
-        <text x="200" y="290" text-anchor="middle" fill="#A9874E" font-family="Jost, sans-serif" font-size="11" letter-spacing="5">MCMLXXIII</text>
     </svg>
 </div>
